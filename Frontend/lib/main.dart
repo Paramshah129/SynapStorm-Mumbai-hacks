@@ -70,7 +70,7 @@ class MyApp extends StatelessWidget {
         // '/':(context) =>  ChatScreen(),
         // '/':(context) => const ReportAnalyzerPage(),
         '/':(context) => const SplashPage(),
-        //'/':(context) => TestPage(), 
+        // '/':(context) => TestPage(), 
         '/consentPage':(context) => const PrivacyConsentScreen(),
         //'/loginPage':(context) => const LoginPage(role: role),
         '/onboarding1':(context) => const Onboarding1(),

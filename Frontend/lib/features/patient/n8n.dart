@@ -1,30 +1,41 @@
-// lib/pages/n8n.dart
+// lib/features/patient/n8n.dart
 import 'package:flutter/material.dart';
-import '../services/n8n_service.dart';
+import 'package:chronocancer_ai/features/services/n8n_service.dart';
 
 class TestPage extends StatefulWidget {
+  const TestPage({super.key});
+
   @override
-  _TestPageState createState() => _TestPageState();
+  State<TestPage> createState() => _TestPageState();
 }
 
 class _TestPageState extends State<TestPage> {
   String result = "Press the button to test";
+  final TextEditingController _controller = TextEditingController(
+    text:
+        "Sample backend analysis text. HEALTH_SCORE = 35. Kidney stress possible. Lung Cancer Risk: 10%.",
+  );
 
-  void testWorkflow() async {
+  Future<void> testWorkflow() async {
     try {
-      final data = await N8NService.runWorkflow(
-        bp: 130,     // Valid input now
-        sugar: 250,
-        heart_rate: 108,
-        disease: "Diabetes",
+      final data = await N8NService.classifyReport(
+        analysis: _controller.text,
+        healthScore: 35,
+        diseaseRisk: const {
+          "lung_cancer": 10,
+          "brain_cancer": 5,
+          "anemia": 20,
+          "colon_cancer": 15,
+          "heart_disease": 30,
+        },
       );
 
       setState(() {
-        result = data.toString();
+        result = "✔ SUCCESS:\n${data.toString()}";
       });
     } catch (e) {
       setState(() {
-        result = "Error: $e";
+        result = "❗ Error: $e";
       });
     }
   }
@@ -33,25 +44,34 @@ class _TestPageState extends State<TestPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("ChronoCancer Workflow Tester"),
+        title: const Text("Test n8n Workflow"),
         backgroundColor: Colors.deepPurple,
       ),
       body: Padding(
-        padding: const EdgeInsets.all(18.0),
+        padding: const EdgeInsets.all(16.0),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            TextField(
+              controller: _controller,
+              maxLines: 4,
+              decoration: const InputDecoration(
+                labelText: "Analysis text to send to n8n",
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 8),
             ElevatedButton(
               onPressed: testWorkflow,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.deepPurple,
-              ),
-              child: Text("Run ChronoCancer AI Workflow"),
+              child: const Text("Run n8n Workflow"),
             ),
-            SizedBox(height: 20),
-            Text(
-              result,
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w500),
+            const SizedBox(height: 18),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Text(
+                  result,
+                  style: const TextStyle(fontSize: 16),
+                ),
+              ),
             ),
           ],
         ),
